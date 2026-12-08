@@ -44,7 +44,7 @@ const letter='Hôm nay là ngày em có mặt trên đời. Anh mong tuổi mớ
 function fillPaper(el,n){
  el.replaceChildren();el.classList.toggle('has-photo',n>0);
  if(n<0){el.innerHTML='<div class="dedication"><i>❦</i><em>Mừng<br>sinh nhật</em><span>10 · 12</span><i>❧</i></div>';return}
- if(n===0){const wrap=document.createElement('div'),heading=document.createElement('h2'),text=document.createElement('p');wrap.className='letter';heading.textContent='Gửi em,';text.textContent=letter;wrap.append(heading,text);el.append(wrap);return}
+ if(n===0){const wrap=document.createElement('div'),heading=document.createElement('h2'),text=document.createElement('p');wrap.className='letter';heading.textContent='Gửi Hân,';text.textContent=letter;wrap.append(heading,text);el.append(wrap);return}
  const img=new Image();img.src=cardPhotos[n-1];img.alt='Ảnh sinh nhật trang '+(n+1);img.draggable=false;img.style.objectPosition=["50% 34%","50% 42%","50% 24%","50% 4%"][n-1];el.append(img)
 }
 const sheets=Array.from({length:6},(_,i)=>{const paper=document.createElement('div');fillPaper(paper,i-1);return paper});
