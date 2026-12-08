@@ -23,7 +23,7 @@ body[data-scene="1"]{background:radial-gradient(ellipse at 48% 46%,#fffdf5 12%,#
 .album .letter p{font-family:"Segoe UI",Arial,sans-serif;font-size:clamp(15px,1.25vw,19px);line-height:1.52;color:#573f4a;text-wrap:pretty;overflow-wrap:break-word}
 .album .dedication{max-height:88%;min-height:0}
 .wish-flight{pointer-events:none}.sat.wish-flight{z-index:70!important}
-.flying-line{position:absolute;top:0;left:0;transform:translate(-50%,-50%);width:max-content;max-width:min(43vw,280px);text-align:center;text-wrap:balance;font:italic 500 clamp(17px,2vw,27px)/1.32 Georgia,"Times New Roman",serif;color:#ffe7f6;text-shadow:0 1px 3px #301229,0 0 7px #691e56,0 0 14px #e47abf}
+.flying-line{position:absolute;top:0;left:0;transform:translate(-50%,-50%);width:max-content;max-width:min(43vw,280px);text-align:center;text-wrap:balance;font:italic 500 clamp(17px,2vw,27px)/1.4 "Lora","Noto Serif","Times New Roman",serif;font-synthesis:none;-webkit-font-smoothing:antialiased;color:#ffe7f6;text-shadow:0 1px 3px #301229,0 0 7px #691e56,0 0 14px #e47abf}
 @media(max-width:700px) and (orientation:portrait){.album{height:max(57svh,var(--letter-height,400px));width:96vw}.album .paper .letter{padding:14px 11px;overflow:visible;max-height:none}.album .letter p{font-size:15px;line-height:1.46}}
 @media(orientation:landscape) and (max-height:530px){.album{width:min(80vw,700px);aspect-ratio:auto;height:max(64svh,var(--letter-height,230px))}.album .paper .letter{padding:12px;overflow:visible;max-height:none}}
 .album{min-height:var(--letter-height,0px)}
