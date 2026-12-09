@@ -44,7 +44,7 @@ const letter='Hôm nay là ngày em có mặt trên đời. Anh mong tuổi mớ
 function fillPaper(el,n){
  el.replaceChildren();el.classList.toggle('has-photo',n>0);
  if(n<0){el.innerHTML='<div class="dedication"><i>❦</i><em>Mừng<br>sinh nhật</em><span>10 · 12</span><i>❧</i></div>';return}
- if(n===0){const wrap=document.createElement('div'),heading=document.createElement('h2'),text=document.createElement('p');wrap.className='letter';heading.textContent='Gửi em,';text.textContent=letter;wrap.append(heading,text);el.append(wrap);return}
+ if(n===0){const wrap=document.createElement('div'),heading=document.createElement('h2'),text=document.createElement('p');wrap.className='letter';heading.textContent='Gửi Hân,';text.textContent=letter;wrap.append(heading,text);el.append(wrap);return}
  const img=new Image();img.src=cardPhotos[n-1];img.alt='Ảnh sinh nhật trang '+(n+1);img.draggable=false;img.style.objectPosition=["50% 34%","50% 42%","50% 24%","50% 4%"][n-1];el.append(img)
 }
 const sheets=Array.from({length:6},(_,i)=>{const paper=document.createElement('div');fillPaper(paper,i-1);return paper});
@@ -61,8 +61,13 @@ function mountPaper(el,n){
  const original=sheets[n+1];el.classList.toggle('has-photo',n>0);el.replaceChildren(original.firstElementChild.cloneNode(true))
 }
 let turning=false,turnToken=0;
+const FLIP_MS=1000;
+// Nhanh dần lúc nhấc trang, chậm dần lúc đặt xuống
+const flipEase=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+function flipShade(el,cls){const s=document.createElement('div');s.className='flip-shade '+cls;s.setAttribute('aria-hidden','true');el.append(s);return s}
+function imagesReady(...els){return Promise.all(els.flatMap(el=>[...el.querySelectorAll('img')].map(img=>img.complete&&img.naturalWidth?img.decode().catch(()=>{}):new Promise(r=>{img.onload=img.onerror=r}).then(()=>img.decode().catch(()=>{})))))}
 function reportPage(){ $('#count').textContent=(page+1)+' / 5';$('#next').setAttribute('aria-label',page===4?'Mở thiên hà':'Trang tiếp theo') }
-function resetAlbum(){turnToken++;turning=false;album.querySelector('.fold')?.remove();page=0;mountPaper(left,-1);mountPaper(right,0);reportPage()}
+function resetAlbum(){turnToken++;turning=false;album.querySelector('.fold')?.remove();album.querySelectorAll('.flip-shade').forEach(s=>s.remove());page=0;mountPaper(left,-1);mountPaper(right,0);reportPage()}
 async function showPage(n){
  if(turning||page===n||n<0||n>4)return;
  turning=true;const token=++turnToken,forward=n>page;
@@ -70,16 +75,49 @@ async function showPage(n){
  const moving=forward?right:left,landing=forward?left:right;
  const oldSide=forward?page:page-1,newSide=forward?n-1:n;
  const sheet=document.createElement('div');sheet.className='fold '+(forward?'forward':'backward');sheet.setAttribute('aria-hidden','true');
+ const faces=[];
  for(const [side,num] of [['front',oldSide],['reverse',newSide]]){
-   const face=document.createElement('div');face.className='paper '+side;mountPaper(face,num);sheet.append(face)
+   const face=document.createElement('div');face.className='paper '+side;mountPaper(face,num);sheet.append(face);faces.push(face)
  }
+ // Chờ ảnh của tờ lật giải mã xong rồi mới đặt lên, tránh khung hình trống gây giật
+ await imagesReady(...faces);if(token!==turnToken||scene!==1)return;
+ if(!motion){mountPaper(moving,forward?n:n-1);mountPaper(landing,newSide);page=n;turning=false;reportPage();return}
+ // Gáy cục bộ: front khớp trang xuất phát (moving), reverse bị xoay 180° nên khớp trang đích (landing)
+ const movingSpine=forward?'from-left':'from-right',landingSpine=forward?'from-right':'from-left';
+ const frontShade=flipShade(faces[0],'face '+movingSpine),backShade=flipShade(faces[1],'face '+landingSpine);
+ sheet.style.transform='rotateY(0deg)';
  album.append(sheet);mountPaper(moving,forward?n:n-1);
- if(motion){
-   const anim=sheet.animate([{transform:'rotateY(0deg)'},{transform:'rotateY('+(forward?-180:180)+'deg)'}],{duration:790,easing:'cubic-bezier(.36,.05,.23,1)',fill:'forwards'});
-   await anim.finished.catch(()=>{});
+ await imagesReady(moving);if(token!==turnToken||scene!==1){sheet.remove();return}
+ const movingCast=flipShade(moving,'cast '+movingSpine);
+ const landingCast=flipShade(landing,'cast '+landingSpine);
+ const dir=forward?-1:1;
+ function paint(p){
+   const deg=180*flipEase(p),rad=deg*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad);
+   sheet.style.transform='rotateY('+(dir*deg)+'deg)';
+   // Mặt trước tối dần khi dựng lên (0°->90°), mặt sau sáng dần khi hạ xuống (90°->180°); hai đầu về 0 để khớp trang phẳng
+   frontShade.style.opacity=(.48*(1-Math.max(c,0))).toFixed(3);
+   backShade.style.opacity=(.48*(1-Math.max(-c,0))).toFixed(3);
+   // Bóng đổ co/duỗi mượt theo hình chiếu mép tờ giấy (cos) + phần bóng mềm gần gáy (sin)
+   const wMove=Math.min(1,Math.max(c,0)+.22*s),oMove=Math.min(.85,Math.max(c,0)*.72+s*.36);
+   const wLand=Math.min(1,Math.max(-c,0)+.22*s),oLand=Math.min(.85,Math.max(-c,0)*.72+s*.36);
+   movingCast.style.opacity=oMove.toFixed(3);movingCast.style.transform='scaleX('+wMove.toFixed(4)+')';
+   landingCast.style.opacity=oLand.toFixed(3);landingCast.style.transform='scaleX('+wLand.toFixed(4)+')';
  }
- if(token!==turnToken||scene!==1)return;
- mountPaper(landing,newSide);sheet.remove();page=n;turning=false;reportPage()
+ paint(0);
+ await new Promise(done=>{
+   let t0=null;
+   requestAnimationFrame(function step(now){
+     if(token!==turnToken){done();return}
+     if(t0===null)t0=now;
+     const p=Math.max(0,Math.min(1,(now-t0)/FLIP_MS));paint(p);
+     if(p<1)requestAnimationFrame(step);else done()
+   })
+ });
+ if(token!==turnToken||scene!==1){sheet.remove();movingCast.remove();landingCast.remove();return}
+ // Dựng trang đích dưới tờ giấy, chờ ảnh sẵn sàng rồi mới gỡ tờ lật (không nháy)
+ mountPaper(landing,newSide);movingCast.remove();
+ await imagesReady(landing);
+ requestAnimationFrame(()=>{sheet.remove();if(token===turnToken){page=n;turning=false;reportPage()}})
 }
 function next(){if(turning)return;if(page<4)showPage(page+1);else go(2)}
 $('#prev').onclick=()=>{if(!turning){if(page)showPage(page-1);else go(0)}};$('#next').onclick=next;let touch=null, ignoreClickUntil=0;
