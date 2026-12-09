@@ -16,18 +16,11 @@
 
 <body><canvas id="sky" aria-hidden="true"></canvas>
     <header><a href="#loi-mo" class="brand"><span class="logo">✦</span> Vũ trụ của em</a>
-        <div class="music"><button id="music-toggle" aria-expanded="false" aria-controls="player"><span
-                    class="bars"><i></i><i></i><i></i></span> Nhạc</button>
-            <div id="player" hidden>
-                <div class="track-head"><span id="song" aria-live="polite">1209</span><label class="add-track"
-                        title="Thêm bài hát"><input type="file" id="files"
-                            accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" multiple><span>＋ Nhạc</span></label></div>
-                <div class="transport"><button id="back-song" aria-label="Bài trước">❮</button><button
-                        id="play">Phát</button><button id="stop">Dừng</button><button id="forward-song"
-                        aria-label="Bài tiếp">❯</button></div><select id="playlist"
-                    aria-label="Danh sách bài hát"></select><span id="audio-status" role="status"></span><audio
-                    id="audio" preload="none"></audio>
-            </div>
+        <div class="music">
+            <button id="music-toggle" type="button" aria-pressed="false" aria-label="Phát hoặc dừng nhạc"><span
+                    class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span
+                    class="music-label">Phát</span></button>
+            <audio id="audio" preload="auto" autoplay loop></audio>
         </div>
     </header>
     <canvas id="atmosphere" aria-hidden="true"></canvas>
